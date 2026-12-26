@@ -35,8 +35,8 @@ export interface SendMessageRequest {
   toId: string;
   contentType: string;
   contents: string[];
-  // holidayfriend has no push notifications
-  noPush: true;
+  // no one is pushed about it
+  noPush: boolean;
 }
 
 // a chat's summary as this phone keeps it: what the list and the badge need, without its messages

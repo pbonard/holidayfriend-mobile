@@ -26,6 +26,7 @@ import { clearChats } from '@/db/message';
 import { forgetPending } from '@/db/pending';
 import { emailLogin } from '@/lib/emailLogin';
 import { endSession } from '@/lib/session';
+import { unregisterForPush } from '@/lib/notification';
 
 const CANCELLED = new Set([
   // google's on ios and android, and apple's
@@ -164,6 +165,7 @@ export function useLoginWithAuthenticator() {
 // nothing of this account may show for the next one to log in on this phone. the session ends first: the socket closes
 // before the chats it writes to go, and the screens reading all of it leave
 async function forgetSession() {
+  await unregisterForPush();
   await clearAccessToken();
   endSession();
   forgetPending();

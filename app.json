@@ -75,6 +75,15 @@
           "backgroundColor": "#1f1e1c"
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification_icon.png",
+          "color": "#e8a27c",
+          "defaultChannel": "default"
+        }
+      ],
+      "@bacons/apple-targets",
       "expo-apple-authentication",
       "expo-router",
       "expo-secure-store",
@@ -88,6 +97,23 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "bundleIdentifier": "com.xcecv.holidayfriend.notification-service",
+                  "targetName": "notificationservice",
+                  "entitlements": {}
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }
