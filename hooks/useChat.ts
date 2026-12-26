@@ -37,6 +37,7 @@ import {
   subscribeChats,
   type Rooms,
 } from '@/db/message';
+import { PUSH_ENABLED } from '@/lib/notification';
 
 // waits before opening the socket again after it closed: doubling from the first, up to the last
 const RETRY_FIRST_MS = 1000;
@@ -96,15 +97,20 @@ export function useChatConnection() {
       }
     };
 
+    // the server pushes only to someone without a socket, and android keeps it open for a while in the background. so
+    // it's closed there, and opened again as the app comes back
+    const paused = () =>
+      stopped || (PUSH_ENABLED && AppState.currentState === 'background');
+
     const connect = async () => {
       clearTimeout(retryTimer);
-      if (stopped || socket || connecting) return;
+      if (paused() || socket || connecting) return;
       connecting = true;
       let opening: WebSocket;
       try {
         const token = await getAccessToken({ stale: staleToken });
         const deviceId = await getDeviceId();
-        if (stopped) return;
+        if (paused()) return;
         opening = openMessagingSocket(token, deviceId);
       } catch (error) {
         if (error instanceof NotLoggedInError) endSession();
@@ -150,6 +156,11 @@ export function useChatConnection() {
     // and catches up as it opens. one that looks open may be dead all the same, so what arrived meanwhile is asked for
     // anyway
     const subscription = AppState.addEventListener('change', (state) => {
+      if (PUSH_ENABLED && state === 'background') {
+        socket?.close();
+        socket = null;
+        return;
+      }
       if (state !== 'active') return;
       if (!socket) {
         failures = 0;

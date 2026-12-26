@@ -9,6 +9,7 @@ import {
 import { saveSentMessage } from '@/db/message';
 import { query, transaction } from '@/db/sqlite';
 import type { LocalFile, MediaType, MessagingResponse } from '@/types/chat';
+import { PUSH_ENABLED } from '@/lib/notification';
 
 // one's own messages until chat answers: shown at the end of their chat as they go, kept when the app closes, and not
 // sent with a retry when they fail
@@ -179,7 +180,7 @@ async function deliver(
     toId: roomId,
     contentType,
     contents,
-    noPush: true,
+    noPush: !PUSH_ENABLED,
   });
   return { id, roomId, fromId: user, contentType, contents };
 }

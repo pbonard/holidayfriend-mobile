@@ -16,6 +16,8 @@ import queryClient from '@/api/queryClient';
 import AppToast from '@/components/AppToast';
 import { colors, fonts } from '@/constants';
 import { useChatConnection } from '@/hooks/useChat';
+import { useNotifications } from '@/hooks/useNotification';
+import { PUSH_ENABLED } from '@/lib/notification';
 import { setSessionEndedHandler, useSessionActive } from '@/lib/session';
 
 void SplashScreen.preventAutoHideAsync();
@@ -83,6 +85,7 @@ function RootNavigator() {
   return (
     <>
       {sessionActive && <ChatConnection />}
+      {sessionActive && PUSH_ENABLED && <Notifications />}
       <Stack
         screenOptions={{
           title: '',
@@ -125,5 +128,10 @@ function RootNavigator() {
 // the chat's socket while someone's logged in, whichever screen is shown: messages arrive on any of them
 function ChatConnection() {
   useChatConnection();
+  return null;
+}
+
+function Notifications() {
+  useNotifications();
   return null;
 }

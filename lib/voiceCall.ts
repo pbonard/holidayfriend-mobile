@@ -6,6 +6,7 @@ import {
 } from 'react-native-webrtc';
 import { getAccessToken } from '@/api/axios';
 import { getTurn, openCallSocket } from '@/api/call';
+import { keepCallAlive } from '@/lib/callKeepAlive';
 import type {
   CallSignal,
   CallSignalResponse,
@@ -87,6 +88,14 @@ export const IDLE_AUDIO = {
   playsInSilentMode: true,
 } as const;
 
+let callsOn = 0;
+// a call that ended sets the audio mode back once its recording stopped. the next one waits for that to set its own
+let audioReleased = Promise.resolve();
+
+export function isInCall() {
+  return callsOn > 0;
+}
+
 export const STARTING: VoiceCallState = {
   status: 'starting',
   muted: false,
@@ -117,6 +126,7 @@ export function startVoiceCall({
 }: VoiceCallOptions): VoiceCallActions {
   let state = STARTING;
   let ended = false;
+  let keepAlive: ReturnType<typeof keepCallAlive> | null = null;
   let microphone: MediaStream | null = null;
   let iceServers: IceServer[] = [];
   let socket: WebSocket | null = null;
@@ -155,7 +165,11 @@ export function startVoiceCall({
     closePeer();
     microphone?.getTracks().forEach((track) => track.stop());
     socket?.close();
-    void setAudioModeAsync(IDLE_AUDIO).catch(() => undefined);
+    callsOn--;
+    audioReleased = audioReleased
+      .then(() => keepAlive?.stop())
+      .then(() => setAudioModeAsync(IDLE_AUDIO))
+      .catch(() => undefined);
     onEnd(error);
   };
 
@@ -334,6 +348,8 @@ export function startVoiceCall({
 
   const start = async () => {
     try {
+      await audioReleased;
+      if (ended) return;
       await setAudioModeAsync(CALL_AUDIO).catch(() => undefined);
       microphone = await mediaDevices.getUserMedia({ audio: true });
     } catch {
@@ -348,10 +364,12 @@ export function startVoiceCall({
     microphone.getAudioTracks().forEach((track) => {
       track.enabled = !state.muted;
     });
+    keepAlive = keepCallAlive();
     iceServers = await getIceServers();
     if (!ended) await connect(false);
   };
 
+  callsOn++;
   void start();
 
   return {
