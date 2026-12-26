@@ -1,0 +1,93 @@
+{
+  "expo": {
+    "name": "Holidayfriend",
+    "slug": "holidayfriend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "holidayfriend",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1f1e1c",
+    "ios": {
+      "bundleIdentifier": "com.xcecv.holidayfriend",
+      "usesAppleSignIn": true,
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false
+        },
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
+      }
+    },
+    "android": {
+      "package": "com.xcecv.holidayfriend",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon_transparent_background.png",
+        "backgroundColor": "#7a4030"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH"
+      ]
+    },
+    "plugins": [
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera",
+          "microphonePermission": "Your microphone is used for voice calls and voice messages with people you chat with."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Your photos are used to share them with people you chat with."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Your microphone is used for voice calls and voice messages with people you chat with.",
+          "enableBackgroundPlayback": true,
+          "enableBackgroundRecording": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/icon_transparent_background.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#1f1e1c"
+        }
+      ],
+      "expo-apple-authentication",
+      "expo-router",
+      "expo-secure-store",
+      "expo-video",
+      "@react-native-google-signin/google-signin",
+      "expo-sqlite",
+      "expo-font",
+      "expo-image",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
