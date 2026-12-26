@@ -62,3 +62,7 @@ npm run lint
 | `api` | Requests to the backend, and the chat's socket |
 | `db` | What's kept on the phone: messages (SQLite), files, drafts, tokens |
 | `lib` | The session, the email login under way, voice calls (WebRTC) |
+
+## Calls in the background
+
+Phones cut the microphone of an app in the background unless it's recording. So a call also makes a small recording, deleted as it ends (`lib/callKeepAlive.ts`). Android shows a "Recording audio" notification meanwhile, and needs the notification permission for it.
