@@ -108,6 +108,12 @@ async function getIceServers(): Promise<IceServer[]> {
   }
 }
 
+let callsOn = 0;
+
+export function isInCall() {
+  return callsOn > 0;
+}
+
 export function startVoiceCall({
   myId,
   myName,
@@ -151,6 +157,7 @@ export function startVoiceCall({
   const end = (error?: string) => {
     if (ended) return;
     ended = true;
+    callsOn--;
     if (peer) send({ type: 'leave' });
     closePeer();
     microphone?.getTracks().forEach((track) => track.stop());
@@ -352,6 +359,7 @@ export function startVoiceCall({
     if (!ended) await connect(false);
   };
 
+  callsOn++;
   void start();
 
   return {
